@@ -1,0 +1,571 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>关务数字化整体方案 — 演示文稿</title>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html, body { height: 100%; overflow: hidden; }
+body { font-family: "Microsoft YaHei UI", "PingFang SC", "Segoe UI", sans-serif; background: #000; }
+.slide {
+  width: 100vw; height: 100vh;
+  display: none; flex-direction: column;
+  justify-content: center; align-items: center;
+  padding: 60px 80px;
+  position: relative;
+  color: #fff;
+}
+.slide.active { display: flex; }
+/* 页码 */
+.page-num {
+  position: absolute; bottom: 24px; right: 40px;
+  font-size: 14px; opacity: 0.5;
+}
+/* 导航 */
+.nav {
+  position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%);
+  display: flex; gap: 12px; z-index: 100;
+}
+.nav button {
+  padding: 10px 28px; border: 2px solid rgba(255,255,255,0.6);
+  background: rgba(0,0,0,0.5); color: #fff; border-radius: 99px;
+  font-size: 14px; cursor: pointer; font-family: inherit;
+  backdrop-filter: blur(8px);
+}
+.nav button:hover { background: rgba(255,255,255,0.2); }
+/* 幻灯片背景 - 统一深蓝渐变 */
+.bg-1, .bg-2, .bg-3, .bg-4, .bg-5, .bg-6, .bg-7, .bg-8, .bg-9, .bg-10 {
+  background: linear-gradient(135deg, #0f0c29, #302b63, #24243e);
+}
+/* 通用 */
+h1 { font-size: 48px; font-weight: 700; margin-bottom: 20px; letter-spacing: -0.03em; text-align: center; line-height: 1.2; }
+h2 { font-size: 36px; font-weight: 700; margin-bottom: 28px; text-align: center; letter-spacing: -0.02em; }
+h3 { font-size: 20px; font-weight: 400; opacity: 0.8; margin-bottom: 40px; text-align: center; max-width: 800px; line-height: 1.5; }
+.grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; width: 100%; max-width: 1100px; }
+.grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 20px; width: 100%; max-width: 1200px; }
+.grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; width: 100%; max-width: 1200px; }
+.card {
+  background: rgba(255,255,255,0.1);
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(255,255,255,0.15);
+  border-radius: 16px;
+  padding: 28px 24px;
+}
+.card-icon { font-size: 36px; margin-bottom: 12px; }
+.card h4 { font-size: 18px; font-weight: 600; margin-bottom: 10px; }
+.card p { font-size: 14px; opacity: 0.8; line-height: 1.6; }
+.card ul { list-style: none; padding: 0; }
+.card ul li { font-size: 14px; opacity: 0.85; line-height: 1.8; padding-left: 16px; position: relative; }
+.card ul li::before { content: '•'; position: absolute; left: 0; color: #60a5fa; }
+/* 流程条 */
+.flow-bar {
+  display: flex; align-items: center; gap: 0;
+  width: 100%; max-width: 1100px;
+  margin: 20px auto 0;
+}
+.flow-node {
+  background: rgba(255,255,255,0.12);
+  backdrop-filter: blur(8px);
+  border: 1px solid rgba(255,255,255,0.2);
+  border-radius: 12px;
+  padding: 16px 12px;
+  text-align: center;
+  flex: 1;
+  min-width: 0;
+}
+.flow-node .fn-icon { font-size: 28px; margin-bottom: 6px; }
+.flow-node .fn-name { font-size: 14px; font-weight: 600; }
+.flow-node .fn-sub { font-size: 11px; opacity: 0.7; margin-top: 4px; }
+.flow-arr { font-size: 20px; opacity: 0.5; flex-shrink: 0; padding: 0 4px; }
+/* 统计 */
+.stat-row { display: flex; gap: 32px; margin-top: 30px; flex-wrap: wrap; justify-content: center; }
+.stat-item { text-align: center; }
+.stat-item .sv { font-size: 52px; font-weight: 800; }
+.stat-item .sl { font-size: 14px; opacity: 0.7; margin-top: 4px; }
+/* 架构图 */
+.arch-layer {
+  width: 100%; max-width: 1100px;
+  background: rgba(255,255,255,0.08);
+  border: 1px solid rgba(255,255,255,0.15);
+  border-radius: 12px;
+  padding: 16px 20px;
+  margin-bottom: 16px;
+}
+.arch-label {
+  font-size: 12px; font-weight: 700; text-transform: uppercase;
+  letter-spacing: 0.1em; opacity: 0.5; margin-bottom: 10px;
+}
+.arch-boxes {
+  display: flex; gap: 12px; flex-wrap: wrap;
+}
+.arch-box {
+  background: rgba(255,255,255,0.12);
+  border-radius: 8px;
+  padding: 12px 16px;
+  flex: 1; min-width: 200px;
+  text-align: center;
+}
+.arch-box .ab-name { font-size: 15px; font-weight: 600; }
+.arch-box .ab-desc { font-size: 12px; opacity: 0.7; margin-top: 4px; }
+/* 里程碑时间轴 */
+.milestone-bar {
+  display: flex; align-items: center; width: 100%; max-width: 1100px; margin: 20px auto 0;
+}
+.ms-node {
+  text-align: center; flex: 1;
+}
+.ms-dot {
+  width: 20px; height: 20px; border-radius: 50%; margin: 0 auto 8px;
+}
+.ms-dot.done { background: #22c55e; box-shadow: 0 0 12px #22c55e; }
+.ms-dot.warn { background: #f59e0b; box-shadow: 0 0 12px #f59e0b; }
+.ms-dot.pending { background: rgba(255,255,255,0.3); border: 2px solid rgba(255,255,255,0.5); }
+.ms-name { font-size: 12px; font-weight: 600; }
+.ms-conn { flex: 0 0 auto; width: 20px; height: 3px; background: rgba(255,255,255,0.2); }
+.ms-conn.done { background: #22c55e; }
+/* 合规三阶段 */
+.compliance-phases {
+  display: flex; gap: 20px; width: 100%; max-width: 1100px;
+}
+.cp-phase {
+  flex: 1;
+  background: rgba(255,255,255,0.1);
+  border-radius: 12px;
+  padding: 24px;
+  border-top: 4px solid;
+}
+.cp-phase.pre { border-top-color: #3b82f6; }
+.cp-phase.during { border-top-color: #22c55e; }
+.cp-phase.post { border-top-color: #f97316; }
+.cp-phase h4 { font-size: 18px; margin-bottom: 12px; font-weight: 700; }
+.cp-phase ul { list-style: none; padding: 0; }
+.cp-phase ul li { font-size: 13px; opacity: 0.85; line-height: 1.7; padding-left: 16px; position: relative; }
+.cp-phase ul li::before { content: '▸'; position: absolute; left: 0; }
+/* 对比表 */
+.compare-table {
+  width: 100%; max-width: 1000px;
+  border-collapse: collapse;
+}
+.compare-table th {
+  background: rgba(255,255,255,0.12);
+  padding: 12px 16px;
+  text-align: left;
+  font-size: 14px;
+  font-weight: 600;
+}
+.compare-table td {
+  padding: 12px 16px;
+  font-size: 14px;
+  opacity: 0.85;
+  border-bottom: 1px solid rgba(255,255,255,0.08);
+}
+@media (max-width: 900px) {
+  .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; }
+  h1 { font-size: 32px; }
+  h2 { font-size: 26px; }
+  .slide { padding: 30px 20px; }
+}
+</style>
+</head>
+<body>
+
+<!-- Slide 1: 封面 -->
+<div class="slide active bg-1" id="s1">
+  <h1>关务数字化整体方案</h1>
+  <h3>四平台一库两台 · CMS 承接国内 · SKILL 运行业务<br>海外平台管理全球 · 知识库沉淀智慧 · 工作台与看板驱动管理</h3>
+  <div class="stat-row">
+    <div class="stat-item"><div class="sv">70%</div><div class="sl">中国业务线上化</div></div>
+    <div class="stat-item"><div class="sv">11</div><div class="sl">AI 智能体</div></div>
+    <div class="stat-item"><div class="sv">4</div><div class="sl">海外站点</div></div>
+    <div class="stat-item"><div class="sv">150+</div><div class="sl">管理项</div></div>
+  </div>
+  <div class="page-num">1 / 10</div>
+</div>
+
+<!-- Slide 2: 现状与痛点 -->
+<div class="slide bg-2" id="s2">
+  <h2>现状与背景</h2>
+  <div class="grid-2">
+    <div class="card">
+      <div class="card-icon">🏭</div>
+      <h4>中国进出口业务（70% 线上化）</h4>
+      <ul>
+        <li>CMS 承接 LTC 销管端出口委托函</li>
+        <li>CMS 承接 PMS 进口物料报关需求</li>
+        <li>CMS → TCS 形成报关单</li>
+        <li>TCS → 海关单一窗口申报</li>
+      </ul>
+    </div>
+    <div class="card">
+      <div class="card-icon">🌐</div>
+      <h4>更广泛的关务职能</h4>
+      <ul>
+        <li>国内/海外法规研究与政策跟踪</li>
+        <li>HS 税率查询与商品归类</li>
+        <li>BOM 核算与原产地判定</li>
+        <li>AEO 高级认证管理</li>
+        <li>合规管理（制裁/物项/出口管制）</li>
+        <li>海外子公司清关管理</li>
+      </ul>
+    </div>
+  </div>
+  <div class="page-num">2 / 10</div>
+</div>
+
+<!-- Slide 3: 整体架构 -->
+<div class="slide bg-3" id="s3">
+  <h2>整体架构 · 四平台一库两台</h2>
+  <div class="arch-layer">
+    <div class="arch-label">管理层 — 可视化与决策</div>
+    <div class="arch-boxes">
+      <div class="arch-box"><div class="ab-name">🎯 关务智能协作工作台</div><div class="ab-desc">统一作业门户 · 任务驱动 · AI+人工</div></div>
+      <div class="arch-box"><div class="ab-name">📈 经营分析看板</div><div class="ab-desc">红线监控 · KPI · 费用 · 目标达成</div></div>
+    </div>
+  </div>
+  <div class="arch-layer">
+    <div class="arch-label">执行层 — 业务系统</div>
+    <div class="arch-boxes">
+      <div class="arch-box"><div class="ab-name">🇨🇳 CMS 系统</div><div class="ab-desc">承接国内业务</div></div>
+      <div class="arch-box"><div class="ab-name">🤖 SKILL 引擎</div><div class="ab-desc">AI 运行业务</div></div>
+      <div class="arch-box"><div class="ab-name">🌍 海外关务平台</div><div class="ab-desc">全球清关管理</div></div>
+    </div>
+  </div>
+  <div class="arch-layer">
+    <div class="arch-label">知识层 — 统一底座</div>
+    <div class="arch-boxes">
+      <div class="arch-box"><div class="ab-name">📚 关务知识库</div><div class="ab-desc">AEO · 法规税则 · 出口管制 · FTA · 归类案例 · SOP · FAQ</div></div>
+    </div>
+  </div>
+  <div class="page-num">3 / 10</div>
+</div>
+
+<!-- Slide 4: CMS 国内业务 -->
+<div class="slide bg-4" id="s4">
+  <h2>CMS 系统 · 承接国内业务</h2>
+  <h3>覆盖中国进出口、加工贸易、退运维修、香港清关全业务链</h3>
+  <div class="flow-bar">
+    <div class="flow-node"><div class="fn-icon">📤</div><div class="fn-name">LTC/PMS</div><div class="fn-sub">委托函/物料需求</div></div>
+    <div class="flow-arr">→</div>
+    <div class="flow-node"><div class="fn-icon">🏢</div><div class="fn-name">CMS 承接</div><div class="fn-sub">关务制单审核</div></div>
+    <div class="flow-arr">→</div>
+    <div class="flow-node"><div class="fn-icon">🤖</div><div class="fn-name">SKILL 处理</div><div class="fn-sub">智能预审/归类</div></div>
+    <div class="flow-arr">→</div>
+    <div class="flow-node"><div class="fn-icon">📋</div><div class="fn-name">TCS 报关</div><div class="fn-sub">形成报关单</div></div>
+    <div class="flow-arr">→</div>
+    <div class="flow-node"><div class="fn-icon">🏛️</div><div class="fn-name">海关单一窗口</div><div class="fn-sub">申报放行</div></div>
+  </div>
+  <div class="grid-4" style="margin-top:30px;">
+    <div class="card" style="padding:18px;">
+      <h4 style="font-size:15px;">📥 进口管理</h4>
+      <p>到单/许可/报关委托/税金监控</p>
+    </div>
+    <div class="card" style="padding:18px;">
+      <h4 style="font-size:15px;">📤 出口管理</h4>
+      <p>部件/整机/孵化公司出口</p>
+    </div>
+    <div class="card" style="padding:18px;">
+      <h4 style="font-size:15px;">🔄 加工贸易</h4>
+      <p>内销补税/调拨/账务平衡</p>
+    </div>
+    <div class="card" style="padding:18px;">
+      <h4 style="font-size:15px;">🔙 退运/港清</h4>
+      <p>退运维修/香港进出口</p>
+    </div>
+  </div>
+  <div class="page-num">4 / 10</div>
+</div>
+
+<!-- Slide 5: SKILL 智能引擎 -->
+<div class="slide bg-5" id="s5">
+  <h2>SKILL 智能引擎 · 11 大 AI 智能体</h2>
+  <h3>AI 驱动业务运行，闭环率约 51%，高风险强制人工复核</h3>
+  <div class="grid-3" style="max-width:1100px;">
+    <div class="card" style="padding:16px;">
+      <h4 style="font-size:14px;">🧠 需求解析</h4>
+      <p>解析委托函/物料单，抽取关键字段</p>
+    </div>
+    <div class="card" style="padding:16px;">
+      <h4 style="font-size:14px;">💬 需求智能体</h4>
+      <p>企微接入，意图识别，自动/人工分流</p>
+    </div>
+    <div class="card" style="padding:16px;">
+      <h4 style="font-size:14px;">📖 关务问答</h4>
+      <p>知识库检索，政策/法规智能应答</p>
+    </div>
+    <div class="card" style="padding:16px;">
+      <h4 style="font-size:14px;">🔢 归类辅助</h4>
+      <p>HS 编码推荐，多国税号候选</p>
+    </div>
+    <div class="card" style="padding:16px;">
+      <h4 style="font-size:14px;">📝 制单辅助</h4>
+      <p>OCR 识别，单证自动填充</p>
+    </div>
+    <div class="card" style="padding:16px;">
+      <h4 style="font-size:14px;">✅ 智能预审</h4>
+      <p>申报前自动规则检查</p>
+    </div>
+    <div class="card" style="padding:16px;">
+      <h4 style="font-size:14px;">📡 申报跟踪</h4>
+      <p>全链路节点跟踪，SLA 预警</p>
+    </div>
+    <div class="card" style="padding:16px;">
+      <h4 style="font-size:14px;">⏰ 时效督办</h4>
+      <p>到期提醒，超期自动升级</p>
+    </div>
+    <div class="card" style="padding:16px;">
+      <h4 style="font-size:14px;">📦 通关反馈</h4>
+      <p>放行/查验结果回写</p>
+    </div>
+    <div class="card" style="padding:16px;">
+      <h4 style="font-size:14px;">🔍 验核辅助</h4>
+      <p>稽查资料包，证据索引</p>
+    </div>
+    <div class="card" style="padding:16px;">
+      <h4 style="font-size:14px;">💰 税赋辅助</h4>
+      <p>税金测算，费用分析</p>
+    </div>
+  </div>
+  <div class="page-num">5 / 10</div>
+</div>
+
+<!-- Slide 6: 海外关务管理平台 -->
+<div class="slide bg-6" id="s6">
+  <h2>海外关务管理平台 · 管理全球清关</h2>
+  <div class="grid-4" style="margin-bottom:24px;">
+    <div class="card">
+      <div class="card-icon">🇺🇸</div>
+      <h4>美国</h4>
+      <p>CBP/ACE 对接<br>HTS 归类<br>Entry Summary</p>
+    </div>
+    <div class="card">
+      <div class="card-icon">🇮🇳</div>
+      <h4>印度</h4>
+      <p>GST/BCD 台账<br>IGST 抵扣<br>BoE 放行</p>
+    </div>
+    <div class="card">
+      <div class="card-icon">🇳🇱</div>
+      <h4>荷兰</h4>
+      <p>TARIC 归类<br>ICS2/MRN<br>进口增值税</p>
+    </div>
+    <div class="card">
+      <div class="card-icon">🏭</div>
+      <h4>海外工厂</h4>
+      <p>加工账册<br>料件进口<br>成品出口</p>
+    </div>
+  </div>
+  <div class="grid-3" style="max-width:900px;">
+    <div class="card" style="padding:16px;text-align:center;">
+      <h4 style="font-size:14px;">🔢 全球税则库</h4>
+      <p>多国 HS/HTS/TARIC</p>
+    </div>
+    <div class="card" style="padding:16px;text-align:center;">
+      <h4 style="font-size:14px;">💰 路径成本测算</h4>
+      <p>到岸成本 · 关税试算</p>
+    </div>
+    <div class="card" style="padding:16px;text-align:center;">
+      <h4 style="font-size:14px;">🏷️ 原产地合规</h4>
+      <p>FTA · RVC · PSR</p>
+    </div>
+  </div>
+  <div class="page-num">6 / 10</div>
+</div>
+
+<!-- Slide 7: 一单到底 -->
+<div class="slide bg-7" id="s7">
+  <h2>全链路「一单到底」· 8 大里程碑</h2>
+  <h3>从工厂齐套到海外结关，全周期可视化追踪</h3>
+  <div class="milestone-bar">
+    <div class="ms-node"><div class="ms-dot done"></div><div class="ms-name">工厂齐套</div></div>
+    <div class="ms-conn done"></div>
+    <div class="ms-node"><div class="ms-dot done"></div><div class="ms-name">工厂装柜</div></div>
+    <div class="ms-conn done"></div>
+    <div class="ms-node"><div class="ms-dot done"></div><div class="ms-name">中国报关</div></div>
+    <div class="ms-conn done"></div>
+    <div class="ms-node"><div class="ms-dot done"></div><div class="ms-name">开船 ATD</div></div>
+    <div class="ms-conn done"></div>
+    <div class="ms-node"><div class="ms-dot done"></div><div class="ms-name">到港 ATA</div></div>
+    <div class="ms-conn"></div>
+    <div class="ms-node"><div class="ms-dot warn"></div><div class="ms-name">海外清关</div></div>
+    <div class="ms-conn"></div>
+    <div class="ms-node"><div class="ms-dot pending"></div><div class="ms-name">海外还柜</div></div>
+    <div class="ms-conn"></div>
+    <div class="ms-node"><div class="ms-dot pending"></div><div class="ms-name">结关</div></div>
+  </div>
+  <div class="grid-2" style="margin-top:40px;max-width:900px;">
+    <div class="card">
+      <h4>数据来源</h4>
+      <ul>
+        <li>MES/WMS — 工厂齐套与装柜</li>
+        <li>CMS/TCS — 中国报关放行</li>
+        <li>船公司 — ATD/ATA 提单</li>
+        <li>目的港代理 — 清关回执</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h4>管理价值</h4>
+      <ul>
+        <li>SLA 内放行率实时监控</li>
+        <li>延误自动预警与升级</li>
+        <li>国内段与海外段串联追踪</li>
+        <li>集团案号一贯到底</li>
+      </ul>
+    </div>
+  </div>
+  <div class="page-num">7 / 10</div>
+</div>
+
+<!-- Slide 8: 合规管理 -->
+<div class="slide bg-8" id="s8">
+  <h2>合规管理体系 · 事前/事中/事后</h2>
+  <div class="compliance-phases">
+    <div class="cp-phase pre">
+      <h4>事前 — 预防</h4>
+      <ul>
+        <li>制裁/禁运名单初筛</li>
+        <li>物项识别与 ECCN 比对</li>
+        <li>归类预审与要素完整性</li>
+        <li>新物料首次报关归类</li>
+      </ul>
+    </div>
+    <div class="cp-phase during">
+      <h4>事中 — 扫描</h4>
+      <ul>
+        <li>原产地变化实时监控</li>
+        <li>价格波动预警</li>
+        <li>HS 与主数据一致性检查</li>
+        <li>许可证自动核碰</li>
+        <li>申报要素核查</li>
+      </ul>
+    </div>
+    <div class="cp-phase post">
+      <h4>事后 — 改进</h4>
+      <ul>
+        <li>海关稽核查应对</li>
+        <li>差错案例沉淀</li>
+        <li>复发率监控</li>
+        <li>模型训练反哺</li>
+        <li>AEO 年审穿行</li>
+      </ul>
+    </div>
+  </div>
+  <div class="grid-2" style="margin-top:24px;max-width:800px;">
+    <div class="card" style="padding:16px;text-align:center;border-top:3px solid #ef4444;">
+      <h4>AEO 高级认证底座</h4>
+      <p>标准条款 · 内审 · 穿行测试 · 证书管理</p>
+    </div>
+    <div class="card" style="padding:16px;text-align:center;border-top:3px solid #8b5cf6;">
+      <h4>海关监管对接底座</h4>
+      <p>TCS 回执 · 布控指令 · 监管台账</p>
+    </div>
+  </div>
+  <div class="page-num">8 / 10</div>
+</div>
+
+<!-- Slide 9: 知识库 + 工作台 + 看板 -->
+<div class="slide bg-9" id="s9">
+  <h2>知识库 · 工作台 · 看板</h2>
+  <div class="grid-3">
+    <div class="card">
+      <div class="card-icon">📚</div>
+      <h4>关务知识库</h4>
+      <ul>
+        <li>AEO 认证标准库</li>
+        <li>海外法规税则库</li>
+        <li>出口管制规则</li>
+        <li>FTA 协定与原产地规则</li>
+        <li>HS 归类案例库</li>
+        <li>SOP/FAQ/历史工单</li>
+      </ul>
+      <p style="margin-top:12px;opacity:0.6;font-size:12px;">支撑需求智能体检索与推荐</p>
+    </div>
+    <div class="card">
+      <div class="card-icon">🎯</div>
+      <h4>关务智能协作工作台</h4>
+      <ul>
+        <li>150+ 管理项统一门户</li>
+        <li>5 大子工作台聚合</li>
+        <li>今日三带实时面板</li>
+        <li>SKILL 智能体在线运行</li>
+        <li>CMS 任务同步（轮询+webhook）</li>
+        <li>合规映射与路径展示</li>
+      </ul>
+      <p style="margin-top:12px;opacity:0.6;font-size:12px;">一站式关务作业操作中心</p>
+    </div>
+    <div class="card">
+      <div class="card-icon">📈</div>
+      <h4>经营分析看板</h4>
+      <ul>
+        <li>红线监控（处罚/降级/异常）</li>
+        <li>经营 KPI（体量/查验/费用）</li>
+        <li>人效/合规/目标达成表</li>
+        <li>AEO 认证状态追踪</li>
+        <li>海外通关及时率</li>
+        <li>费用预算执行偏差</li>
+      </ul>
+      <p style="margin-top:12px;opacity:0.6;font-size:12px;">与工作台同源数据 · 管理驾驶舱</p>
+    </div>
+  </div>
+  <div class="page-num">9 / 10</div>
+</div>
+
+<!-- Slide 10: 价值总结 -->
+<div class="slide bg-10" id="s10">
+  <h2>预期价值与效果</h2>
+  <table class="compare-table" style="margin-bottom:40px;">
+    <thead>
+      <tr><th>维度</th><th>当前痛点</th><th>目标改善</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>效率</td><td>人工制单、逐票检查</td><td>AI 闭环率 > 50%，人效提升</td></tr>
+      <tr><td>合规</td><td>被动应对稽查</td><td>事前+事中+事后全覆盖</td></tr>
+      <tr><td>可视</td><td>信息分散、无统一视图</td><td>一站式工作台 + 经营看板</td></tr>
+      <tr><td>全球</td><td>海外业务脱节</td><td>统一平台、一单到底跟踪</td></tr>
+      <tr><td>知识</td><td>经验在人头上</td><td>知识库沉淀、AI 检索推荐</td></tr>
+      <tr><td>成本</td><td>费用不透明</td><td>预算偏差 ≤ ±5%，异常预警</td></tr>
+    </tbody>
+  </table>
+  <div style="text-align:center;max-width:900px;">
+    <h3 style="font-size:22px;font-weight:700;opacity:1;margin:0;line-height:1.6;">
+      CMS 承接国内 · SKILL 运行业务 · 海外平台管理全球<br>
+      知识库沉淀智慧 · 工作台统一作业 · 看板驱动决策
+    </h3>
+  </div>
+  <div class="page-num">10 / 10</div>
+</div>
+
+<!-- 导航 -->
+<div class="nav">
+  <button onclick="prev()">← 上一页</button>
+  <button onclick="next()">下一页 →</button>
+</div>
+
+<script>
+var current = 0;
+var total = 10;
+function show(n) {
+  document.querySelectorAll('.slide').forEach(function(s, i) {
+    s.classList.toggle('active', i === n);
+  });
+}
+function next() {
+  if (current < total - 1) { current++; show(current); }
+}
+function prev() {
+  if (current > 0) { current--; show(current); }
+}
+document.addEventListener('keydown', function(e) {
+  if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'Enter') { e.preventDefault(); next(); }
+  if (e.key === 'ArrowLeft' || e.key === 'Backspace') { e.preventDefault(); prev(); }
+});
+// 触屏滑动
+var tx = 0;
+document.addEventListener('touchstart', function(e) { tx = e.touches[0].clientX; });
+document.addEventListener('touchend', function(e) {
+  var dx = e.changedTouches[0].clientX - tx;
+  if (dx < -50) next();
+  if (dx > 50) prev();
+});
+</script>
+</body>
+</html>
